@@ -1,0 +1,29 @@
+package pages;
+
+import config.ConfigReader;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class ClientLoginPage extends BasePage {
+
+    private static final By USERNAME_INPUT = By.cssSelector("input[name='username'], input#username, input[type='text']");
+    private static final By PASSWORD_INPUT = By.cssSelector("input[name='password'], input#password, input[type='password']");
+    private static final By LOGIN_BUTTON = By.xpath("//button[@type='submit' or normalize-space(.)='Login']");
+
+    public ClientLoginPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public void open() {
+        openPath("/client/login");
+        waitVisible(USERNAME_INPUT);
+    }
+
+    public void loginAsDefaultClient() {
+        open();
+        type(USERNAME_INPUT, ConfigReader.clientUsername());
+        type(PASSWORD_INPUT, ConfigReader.clientPassword());
+        click(LOGIN_BUTTON);
+        waitForUrlContains("/client/plants");
+    }
+}

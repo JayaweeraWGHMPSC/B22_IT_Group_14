@@ -1,0 +1,158 @@
+package api;
+
+import config.ConfigReader;
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Reusable Rest Assured helper for authentication, API requests,
+ * test data setup, and cleanup.
+ */
+public final class ApiClient {
+
+    private ApiClient() {
+    }
+
+    public static RequestSpecification baseSpec() {
+        return RestAssured.given()
+                .baseUri(ConfigReader.baseUrl())
+                .contentType(ContentType.JSON)
+                .accept(ContentType.JSON);
+    }
+
+    public static RequestSpecification authSpec(String token) {
+        if (token == null || token.isBlank()) {
+            return baseSpec();
+        }
+        return baseSpec().header("Authorization", "Bearer " + token);
+    }
+
+    public static String loginAdmin() {
+        return login("/api/admin/auth/login", ConfigReader.adminUsername(), ConfigReader.adminPassword());
+    }
+
+    public static String loginClient() {
+        return login("/api/client/public/auth/login", ConfigReader.clientUsername(), ConfigReader.clientPassword());
+    }
+
+    public static String login(String endpoint, String username, String password) {
+        Map<String, Object> body = Map.of("username", username, "password", password);
+        Response response = baseSpec()
+                .body(body)
+                .when()
+                .post(endpoint)
+                .then()
+                .statusCode(200)
+                .extract()
+                .response();
+        String token = response.jsonPath().getString("data.token");
+        if (token == null || token.isBlank()) {
+            throw new IllegalStateException("Login succeeded but data.token was empty for " + endpoint);
+        }
+        return token;
+    }
+
+    public static Response createCategory(String token, String name, Integer parentId) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", name);
+        body.put("parentId", parentId);
+        return authSpec(token).body(body).when().post("/api/admin/categories");
+    }
+
+    public static Response updateCategory(String token, int id, String name, Integer parentId) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", name);
+        body.put("parentId", parentId);
+        return authSpec(token).body(body).when().put("/api/admin/categories/{id}", id);
+    }
+
+    public static Response getCategory(String token, int id) {
+        return authSpec(token).when().get("/api/admin/categories/{id}", id);
+    }
+
+    public static Response listCategories(String token, Map<String, ?> queryParams) {
+        RequestSpecification spec = authSpec(token);
+        if (queryParams != null && !queryParams.isEmpty()) {
+            spec.queryParams(queryParams);
+        }
+        return spec.when().get("/api/admin/categories");
+    }
+
+    public static Response deleteCategory(String token, int id) {
+        return authSpec(token).when().delete("/api/admin/categories/{id}", id);
+    }
+
+    public static Response createPlant(String token, String name, int categoryId, double price, int quantity) {
+        Map<String, Object> body = Map.of(
+                "name", name,
+                "categoryId", categoryId,
+                "price", price,
+                "quantity", quantity
+        );
+        return authSpec(token).body(body).when().post("/api/admin/plants");
+    }
+
+    public static Response getPublicPlant(int plantId) {
+        return baseSpec().when().get("/api/client/public/plants/{id}", plantId);
+    }
+
+    public static Response deletePlant(String token, int id) {
+        return authSpec(token).when().delete("/api/admin/plants/{id}", id);
+    }
+
+    public static Response deleteSale(String token, int id) {
+        return authSpec(token).when().delete("/api/admin/sales/{id}", id);
+    }
+
+    public static Response registerClient(String fullName, String email, String username, String password) {
+        Map<String, Object> body = Map.of(
+                "fullName", fullName,
+                "email", email,
+                "username", username,
+                "password", password,
+                "confirmPassword", password
+        );
+        return baseSpec().body(body).when().post("/api/client/public/auth/register");
+    }
+
+    public static Response clientLoginRaw(String username, String password) {
+        Map<String, Object> body = Map.of("username", username, "password", password);
+        return baseSpec().body(body).when().post("/api/client/public/auth/login");
+    }
+
+    public static Response purchasePlant(String clientToken, int plantId, int quantity) {
+        Map<String, Object> body = Map.of("plantId", plantId, "quantity", quantity);
+        return authSpec(clientToken).body(body).when().post("/api/client/purchases");
+    }
+
+    public static int findCategoryCount(String adminToken) {
+        Response response = listCategories(adminToken, Map.of("page", 1, "size", 1));
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException("Unable to read category count: " + response.asString());
+        }
+        Integer total = response.jsonPath().get("data.totalElements");
+        if (total == null) {
+            total = response.jsonPath().get("data.total");
+        }
+        if (total == null) {
+            total = response.jsonPath().get("data.totalItems");
+        }
+        if (total == null) {
+            throw new IllegalStateException("Could not determine total category count from response: " + response.asString());
+        }
+        return total;
+    }
+
+    public static void tryDeleteQuietly(Runnable action) {
+        try {
+            action.run();
+        } catch (Exception ignored) {
+            // Cleanup is best-effort so real assertion failures are never masked.
+        }
+    }
+}
