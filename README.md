@@ -1,60 +1,106 @@
 # QA Training App — Test Automation (IS4600 Group 14)
 
-Shared **Cucumber + Selenium + Rest Assured** Maven project for IS4600 Task 4.
-
-Currently includes **Module 2 — Category Management (224103X)**:
-- **15 API test cases** (`src/test/resources/features/api/m2_category_api.feature`)
-- **15 UI test cases** (`src/test/resources/features/ui/m2_category_ui.feature`) + 1 dedicated branding defect scenario (`@BUG_M2_002`)
+Shared **Cucumber + Selenium + Rest Assured** Maven test automation project for the IS4600 Group Assignment (Task 4), covering both API and UI tests across all assigned modules.
 
 ## Prerequisites
 - **Java 21** (`java -version`)
 - **Maven 3.9+** (`mvn -version`)
+- **Git** (`git --version`)
 - **Google Chrome** (Selenium 4 Selenium Manager resolves ChromeDriver automatically)
-- **MySQL 8.x** and `qa-training-app.jar` running on `http://localhost:8080`
+- **MySQL 8.x** and `qa-training-app.jar` running locally on `http://localhost:8080`
 
-Start the app from its folder so `application.yml` is loaded:
+Start the application from the folder containing `qa-training-app.jar` and `application.yml`:
 ```powershell
 java -jar qa-training-app.jar
 ```
-Verify: `http://localhost:8080/api/health`
+Verify:
+- Health check: `http://localhost:8080/api/health`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Admin App: `http://localhost:8080/admin`
+- Client App: `http://localhost:8080/client`
+
+## Project Structure
+```text
+src/test/
+  java/
+    api/          # Shared Rest Assured client helpers (ApiClient.java)
+    config/       # Configuration reader (ConfigReader.java)
+    hooks/        # Cucumber @Before/@After hooks (browser lifecycle, screenshots, cleanup)
+    pages/        # Selenium Page Objects (extend BasePage)
+    runners/      # Cucumber JUnit 5 suite runner (TestRunner.java)
+    stepdefs/
+      api/        # API step definitions per module
+      ui/         # UI step definitions per module
+    support/      # DriverFactory and per-scenario TestContext
+  resources/
+    config.properties
+    junit-platform.properties
+    features/
+      api/        # API Gherkin feature files (mX_<module>_api.feature)
+      ui/         # UI Gherkin feature files (mX_<module>_ui.feature)
+```
 
 ## Running Tests
+> **Windows PowerShell note:** wrap the entire `-D...` argument in double quotes.
+
 ```powershell
 # Run all tests (including @known-bug scenarios)
 mvn test
 
 # Run only clean regression tests (exclude reported Task 3 bugs)
-mvn test -Dcucumber.filter.tags="not @known-bug"
+mvn test "-Dcucumber.filter.tags=not @known-bug"
 
-# Run only Module 2 API tests
-mvn test -Dcucumber.filter.tags="@api and @m2"
+# Run only known-bug verification scenarios
+mvn test "-Dcucumber.filter.tags=@known-bug"
 
-# Run only Module 2 UI tests in headless Chrome
-mvn test -Dcucumber.filter.tags="@ui and @m2" -Dheadless=true
+# Run a single module (replace @mX with @m1 .. @m6)
+mvn test "-Dcucumber.filter.tags=@mX and not @known-bug"
+
+# Run API tests only / UI tests only (headless Chrome)
+mvn test "-Dcucumber.filter.tags=@api"
+mvn test "-Dcucumber.filter.tags=@ui" "-Dheadless=true"
 
 # Run a single test case or bug check
-mvn test -Dcucumber.filter.tags="@TC_API_Category_Create_001"
-mvn test -Dcucumber.filter.tags="@BUG_M2_001"
+mvn test "-Dcucumber.filter.tags=@TC_<TEST_ID>"
+mvn test "-Dcucumber.filter.tags=@BUG_<BUG_ID>"
 ```
 
-HTML & JSON reports are generated under `target/cucumber-reports/`.
+HTML and JSON reports are generated under `target/cucumber-reports/`. Failed UI scenarios automatically embed screenshots in `target/cucumber-reports/report.html`.
 
-## Known-Bug Tag Convention
-Per Week 9–10 automation guidelines, failing tests linked to Task 3 reported bugs are **not** disabled and their assertions are **not** inverted. They assert the SRS expected result and are tagged `@known-bug @BUG_...`:
-- `@BUG_M2_001` — Reset button leaves text in "Search by name" input (`TC_UI_Category_NoData_001`)
-- `@BUG_M2_002` — Admin top bar typo `"QA Traning App · Admin"` (dedicated branding scenario)
-- `@BUG_API_001` — `POST /api/admin/plants` accepts `price = 0` (`TC_API_Plant_Create_001`)
-- `@BUG_API_002` — Newly registered Client login returns `404` (`TC_API_Auth_Client_Login_001`)
-- `@BUG_API_003` — `POST /api/client/purchases` does not reduce plant stock (`TC_API_Client_Purchase_001`)
+## Tagging & Known-Bug Convention
+Tag every scenario with:
+- Layer: `@api` or `@ui`
+- Module: `@m1` … `@m6`
+- Test Case ID: `@TC_...`
+- Known Task 3 defects: `@known-bug @BUG_...`
+
+Per the course test automation guidelines, tests linked to bugs already reported in Task 3 are **not** disabled and their assertions are **not** inverted. They assert the SRS expected result and carry `@known-bug @BUG_...` so the team can distinguish known bugs from new regressions.
 
 ## Team Git Workflow
-1. Clone your group's GitHub repo and copy this project structure into it (or push this as the initial commit on `main`).
-2. Each member creates a branch for their module: `git checkout -b feat/mX-<module>-automation`.
-3. Add new feature files under `src/test/resources/features/{api,ui}/`, Page Objects under `src/test/java/pages/`, and step definitions under `src/test/java/stepdefs/{api,ui}/`.
-4. Open a PR to `main` after verifying `mvn test -Dcucumber.filter.tags="not @known-bug"`.
+1. Clone the repository:
+   ```powershell
+   git clone https://github.com/JayaweeraWGHMPSC/B22_IT_Group_14.git
+   cd B22_IT_Group_14
+   ```
+2. Create a branch for your module (never push directly to `main`):
+   ```powershell
+   git checkout -b feat/mX-<module>
+   ```
+3. Add your module files:
+   - Feature files under `src/test/resources/features/{api,ui}/`
+   - Step definitions under `src/test/java/stepdefs/{api,ui}/`
+   - New Page Objects under `src/test/java/pages/`
+   - New API helper methods inside the shared `src/test/java/api/ApiClient.java`
+4. Reuse shared step definitions and helpers to avoid `DuplicateStepDefinitionException`.
+5. Verify your module locally with `qa-training-app.jar` running:
+   ```powershell
+   mvn test "-Dcucumber.filter.tags=@mX and not @known-bug"
+   ```
+6. Open a Pull Request to `main`. Do **not** commit `qa-training-app.jar`, `application.yml`, `target/`, or assignment documents.
 
-## First-Run Swagger Check
-Double-check these response JSON field names against `http://localhost:8080/v3/api-docs/1-admin` on your first live run:
-- `GET /api/admin/categories` total count (`data.totalElements`, `data.total`, or `data.totalItems`) and list path (`data.content` in cleanup)
-- `POST /api/admin/categories` parent field (`data.parentId` / `data.parentName`)
-- Any UI locator if the live DOM uses different attributes (Page Objects already use flexible label/name/placeholder selectors)
+## API & Config Overrides
+Default settings live in `src/test/resources/config.properties` and can be overridden at runtime:
+```powershell
+mvn test "-Dbase.url=http://localhost:8080" "-Dheadless=true"
+```
+Refer to `http://localhost:8080/v3/api-docs/0-all` for exact endpoint paths and request/response schemas when implementing new modules.

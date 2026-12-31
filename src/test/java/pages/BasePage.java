@@ -54,8 +54,13 @@ public abstract class BasePage {
     }
 
     public String getAdminHeaderBrandText() {
-        // Matches the top green navigation bar brand text (e.g., "QA Training App · Admin")
-        By brandLocator = By.xpath("//header//*[contains(., 'App') and contains(., 'Admin')] | //nav//*[contains(., 'App') and contains(., 'Admin')]");
+        // Target the specific brand link/title element (not the entire <header> containing username and Logout).
+        By brandLocator = By.xpath(
+                "//header//a[contains(., 'App') and contains(., 'Admin')]"
+                        + " | //nav//a[contains(., 'App') and contains(., 'Admin')]"
+                        + " | //header//span[contains(., 'App') and contains(., 'Admin') and not(.//button)]"
+                        + " | //nav//span[contains(., 'App') and contains(., 'Admin') and not(.//button)]"
+        );
         return waitVisible(brandLocator).getText().replaceAll("\\s+", " ").trim();
     }
 
