@@ -1,12 +1,14 @@
 package pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class CategoryListPage extends BasePage {
@@ -19,7 +21,18 @@ public class CategoryListPage extends BasePage {
     private static final By SUMMARY_LINE = By.xpath("//*[starts-with(normalize-space(.), 'Showing ')]");
     private static final By PAGINATION_NEXT = By.xpath("//button[normalize-space(.)='Next'] | //a[normalize-space(.)='Next']");
     private static final By PAGINATION_PREV = By.xpath("//button[normalize-space(.)='Previous'] | //a[normalize-space(.)='Previous']");
-    private static final By CONFIRM_DIALOG = By.xpath("//*[@role='dialog' or contains(@class,'modal')]");
+    // Exclude <body class="modal-open"> by targeting only dialog/modal content containers
+    private static final By CONFIRM_DIALOG = By.xpath(
+            "//*[@role='dialog' and not(self::body)]"
+                    + " | //div[contains(concat(' ', normalize-space(@class), ' '), ' modal-content ')]"
+                    + " | //div[contains(concat(' ', normalize-space(@class), ' '), ' modal-dialog ')]"
+                    + " | //div[contains(concat(' ', normalize-space(@class), ' '), ' modal ') and not(contains(@class,'modal-open')) and not(self::body)]"
+    );
+    private static final By CONFIRM_DELETE_BUTTON = By.xpath(
+            "(//*[@role='dialog' and not(self::body)]//button[normalize-space(.)='Delete']"
+                    + " | //div[contains(concat(' ', normalize-space(@class), ' '), ' modal-content ')]//button[normalize-space(.)='Delete']"
+                    + " | //div[contains(concat(' ', normalize-space(@class), ' '), ' modal-dialog ')]//button[normalize-space(.)='Delete'])[last()]"
+    );
 
     public CategoryListPage(WebDriver driver) {
         super(driver);
@@ -49,43 +62,88 @@ public class CategoryListPage extends BasePage {
     }
 
     public void filterByParent(String parentName) {
+        WebElement oldBody = driver.findElements(By.cssSelector("table tbody")).stream().findFirst().orElse(null);
         Select select = new Select(waitVisible(PARENT_FILTER));
         select.selectByVisibleText(parentName);
         waitForUrlContains("parentId=");
+        if (oldBody != null) {
+            try {
+                wait.until(ExpectedConditions.stalenessOf(oldBody));
+            } catch (Exception ignored) {
+                // In-place updates reuse tbody; getters below retry on stale rows.
+            }
+        }
     }
 
     public void clickColumnHeader(String headerText) {
-        By header = By.xpath("//table//thead//th[contains(normalize-space(.), " + xpathLiteral(headerText) + ")]");
-        click(header);
+        String thXpath = "//table//thead//th[contains(normalize-space(.), " + xpathLiteral(headerText) + ")]";
+        By innerClickable = By.xpath(thXpath + "//button | " + thXpath + "//a | " + thXpath + "//*[@role='button']");
+        List<WebElement> controls = driver.findElements(innerClickable);
+        if (!controls.isEmpty()) {
+            wait.until(ExpectedConditions.elementToBeClickable(controls.get(0))).click();
+        } else {
+            click(By.xpath(thXpath));
+        }
     }
 
     public String getColumnHeaderText(String headerText) {
         By header = By.xpath("//table//thead//th[contains(normalize-space(.), " + xpathLiteral(headerText) + ")]");
-        return waitVisible(header).getText().trim();
+        return retryOnStale(() -> waitVisible(header).getText().trim());
+    }
+
+    public boolean hasDescendingSortIndicator(String headerText) {
+        By header = By.xpath("//table//thead//th[contains(normalize-space(.), " + xpathLiteral(headerText) + ")]");
+        return retryOnStale(() -> {
+            WebElement th = waitVisible(header);
+            String text = th.getText();
+            if (text.contains("↓") || text.contains("▼") || text.toLowerCase().contains("desc")) {
+                return true;
+            }
+            String ariaSort = th.getAttribute("aria-sort");
+            if ("descending".equalsIgnoreCase(ariaSort)) {
+                return true;
+            }
+            String html = th.getAttribute("innerHTML");
+            String lowerHtml = html == null ? "" : html.toLowerCase();
+            return lowerHtml.contains("arrow-down")
+                    || lowerHtml.contains("sort-down")
+                    || lowerHtml.contains("caret-down")
+                    || lowerHtml.contains("chevron-down")
+                    || lowerHtml.contains("desc")
+                    || lowerHtml.contains("180");
+        });
+    }
+
+    private <T> T retryOnStale(Supplier<T> action) {
+        return wait.ignoring(StaleElementReferenceException.class).until(driver -> action.get());
+    }
+
+    private List<String> getColumnTexts(int columnIndex) {
+        return retryOnStale(() -> driver.findElements(TABLE_ROWS).stream()
+                .map(row -> row.findElements(By.tagName("td")))
+                .filter(cells -> cells.size() >= 3)
+                .map(cells -> cells.get(columnIndex).getText().trim())
+                .collect(Collectors.toList()));
     }
 
     public List<WebElement> getDataRows() {
-        return driver.findElements(TABLE_ROWS).stream()
+        return retryOnStale(() -> driver.findElements(TABLE_ROWS).stream()
                 .filter(row -> row.findElements(By.tagName("td")).size() >= 3)
-                .collect(Collectors.toList());
+                .collect(Collectors.toList()));
     }
 
     public List<Integer> getDisplayedIds() {
-        return getDataRows().stream()
-                .map(row -> Integer.parseInt(row.findElements(By.tagName("td")).get(0).getText().trim()))
+        return getColumnTexts(0).stream()
+                .map(Integer::parseInt)
                 .collect(Collectors.toList());
     }
 
     public List<String> getDisplayedNames() {
-        return getDataRows().stream()
-                .map(row -> row.findElements(By.tagName("td")).get(1).getText().trim())
-                .collect(Collectors.toList());
+        return getColumnTexts(1);
     }
 
     public List<String> getDisplayedParents() {
-        return getDataRows().stream()
-                .map(row -> row.findElements(By.tagName("td")).get(2).getText().trim())
-                .collect(Collectors.toList());
+        return getColumnTexts(2);
     }
 
     public String getSummaryText() {
@@ -111,16 +169,15 @@ public class CategoryListPage extends BasePage {
     }
 
     public String getConfirmDialogText() {
-        return waitVisible(CONFIRM_DIALOG).getText().trim();
+        return retryOnStale(() -> waitVisible(CONFIRM_DIALOG).getText().trim());
     }
 
     public void confirmDeleteInDialog() {
-        By confirmBtn = By.xpath("(//*[@role='dialog' or contains(@class,'modal')]//button[normalize-space(.)='Delete'])[last()]");
-        click(confirmBtn);
+        click(CONFIRM_DELETE_BUTTON);
     }
 
     public String getParentCellForCategory(String categoryName) {
         By parentCell = By.xpath("//table//tbody//tr[td[2][normalize-space(.)=" + xpathLiteral(categoryName) + "]]/td[3]");
-        return waitVisible(parentCell).getText().trim();
+        return retryOnStale(() -> waitVisible(parentCell).getText().trim());
     }
 }

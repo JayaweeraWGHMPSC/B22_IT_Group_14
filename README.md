@@ -24,17 +24,18 @@ Verify: `http://localhost:8080/api/health`
 mvn test
 
 # Run only clean regression tests (exclude reported Task 3 bugs)
-mvn test -Dcucumber.filter.tags="not @known-bug"
+# Note: in Windows PowerShell, quote the entire -D flag!
+mvn test "-Dcucumber.filter.tags=not @known-bug"
 
 # Run only Module 2 API tests
-mvn test -Dcucumber.filter.tags="@api and @m2"
+mvn test "-Dcucumber.filter.tags=@api and @m2"
 
 # Run only Module 2 UI tests in headless Chrome
-mvn test -Dcucumber.filter.tags="@ui and @m2" -Dheadless=true
+mvn test "-Dcucumber.filter.tags=@ui and @m2" "-Dheadless=true"
 
 # Run a single test case or bug check
-mvn test -Dcucumber.filter.tags="@TC_API_Category_Create_001"
-mvn test -Dcucumber.filter.tags="@BUG_M2_001"
+mvn test "-Dcucumber.filter.tags=@TC_API_Category_Create_001"
+mvn test "-Dcucumber.filter.tags=@BUG_M2_001"
 ```
 
 HTML & JSON reports are generated under `target/cucumber-reports/`.

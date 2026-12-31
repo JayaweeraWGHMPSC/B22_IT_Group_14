@@ -258,9 +258,9 @@ public class M2CategoryUiSteps {
 
     @Then("the {string} column header should show a descending sort arrow")
     public void columnHeaderShowsDescArrow(String headerName) {
-        String text = listPage().getColumnHeaderText(headerName);
-        assertTrue(text.contains("↓") || text.contains("▼") || text.contains("desc"),
-                "Expected descending sort indicator on header '" + headerName + "', got: " + text);
+        assertTrue(listPage().hasDescendingSortIndicator(headerName),
+                "Expected descending sort indicator (text arrow, aria-sort=descending, or down icon) on header '"
+                        + headerName + "'");
     }
 
     @Then("the validation message {string} should be displayed")
