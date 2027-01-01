@@ -110,3 +110,5 @@ A ready-to-use `Jenkinsfile` is included at the repository root. It checks `BASE
 
 Because the QA Training App defaults to port `8080`, run Jenkins on a separate port (for example `8081`).
 
+**Run on every merge to `main`:** create a Pipeline job with *Pipeline script from SCM*, this repository and the branch `*/main`, then start the first build by hand. After that, Jenkins checks GitHub every 5 minutes and runs when `main` has new commits. The app and MySQL must be running. If the app uses a different database from `config.properties`, set the global environment variable `QA_DB_URL` in Jenkins.
+
