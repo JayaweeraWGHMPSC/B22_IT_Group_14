@@ -24,7 +24,7 @@ Feature: M1 Dashboard and User Management - UI Automation
     When I open the Dashboard
     Then every dashboard count should match its list page
 
-  @TC_UI_Dashboard_03 @known-bug @BUG_M1_003
+  @TC_UI_Dashboard_03 @known-bug @BUG_M3_004
   Scenario: Low stock count matches the Low badges for quantity 0, 4 and 5
     Given a main category exists via API with key "lowMain"
     And a sub-category exists via API with key "lowSub" under "lowMain"
@@ -107,7 +107,7 @@ Feature: M1 Dashboard and User Management - UI Automation
     Then the Users table should show Client "active"
     And the Users table should show Client "inactive"
 
-  @TC_UI_Dashboard_09 @known-bug @BUG_M1_001
+  @TC_UI_Dashboard_09 @known-bug @BUG_M1_002
   Scenario: Cancelling the Deactivate dialog changes nothing
     Given a Client "john" is registered
     And I am logged in to the Admin App
@@ -144,7 +144,7 @@ Feature: M1 Dashboard and User Management - UI Automation
     When I open the Users page
     Then the only actions in the Users table should be Activate and Deactivate
 
-  # Uses the default Client, because new Clients cannot log in (BUG_API_002).
+  # Uses the default Client, because new Clients cannot log in (BUG_M5_001).
   @TC_UI_Dashboard_13
   Scenario: A logged-in Client is logged out after being deactivated
     Given I am logged in to the Client App
@@ -153,8 +153,8 @@ Feature: M1 Dashboard and User Management - UI Automation
     Then I should be redirected to "/client/login"
     And the alert message "Your account is inactive. Please contact support." should be displayed
 
-  # Same defect that M2 reported as BUG_M2_002.
-  @TC_UI_Dashboard_14 @known-bug @BUG_M2_002
+  # The top bar typo is BUG_M1_004 in the Group 14 final report.
+  @TC_UI_Dashboard_14 @known-bug @BUG_M1_004
   Scenario: Admin layout shows the top bar, navigation panel and tab title
     Given I am logged in to the Admin App
     When I navigate directly to "/admin"
@@ -165,7 +165,7 @@ Feature: M1 Dashboard and User Management - UI Automation
     And the top bar should show the logo, the username "admin" and a Logout button
     And the Admin top bar branding text should be "QA Training App · Admin"
 
-  @TC_UI_Dashboard_15 @known-bug @BUG_M1_002
+  @TC_UI_Dashboard_15 @known-bug @BUG_M1_001
   Scenario: Each dashboard card link opens its list page
     Given I am logged in to the Admin App
     Then each dashboard link should open its page with the matching menu item highlighted:
