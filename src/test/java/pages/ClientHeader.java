@@ -54,6 +54,10 @@ public class ClientHeader extends BasePage {
         click(BRAND);
     }
 
+    public void clickLogout() {
+        click(By.cssSelector("[data-testid='header-logout']"));
+    }
+
     public void clickLink(String text) {
         click(By.xpath("//*[@id='client-menu']//a[normalize-space()=" + xpathLiteral(text) + "]"));
     }
