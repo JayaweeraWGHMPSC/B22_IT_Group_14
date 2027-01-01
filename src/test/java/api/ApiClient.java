@@ -208,6 +208,22 @@ public final class ApiClient {
         return baseSpec().queryParams(query).when().get("/api/client/public/plants");
     }
 
+    // ---------- M6: Buy Plant ----------
+
+    public static Response getBuyInfo(String clientToken, int plantId) {
+        return authSpec(clientToken).when().get("/api/client/plants/{id}/buy-info", plantId);
+    }
+
+    /** Takes the raw body, so a test can leave the quantity out or send a decimal. */
+    public static Response purchase(String token, Map<String, ?> body) {
+        return authSpec(token).body(body).when().post("/api/client/purchases");
+    }
+
+    public static Response updatePlant(String token, int id, String name, int categoryId, double price, int quantity) {
+        Map<String, Object> body = Map.of("name", name, "categoryId", categoryId, "price", price, "quantity", quantity);
+        return authSpec(token).body(body).when().put("/api/admin/plants/{id}", id);
+    }
+
     public static void tryDeleteQuietly(Runnable action) {
         try {
             action.run();
