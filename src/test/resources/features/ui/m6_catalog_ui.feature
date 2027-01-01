@@ -3,8 +3,9 @@ Feature: M6 Common Navigation, Plant Catalog and Plant Details - UI
   UI test cases 01 to 06 from TestCaseDocument_M6_224244E (SRS v2.2).
   Plant and category names get a unique suffix. Where a test needs an exact list, the catalog is
   filtered by the test's own main category, so other plants in the database do not affect it.
-  Scenarios tagged @known-bug check the SRS expected result, so they fail until the app is fixed:
-  - BUG_M6_002: the catalog shows an out-of-stock plant as "In Stock" with an enabled Buy button
+  Scenarios tagged @known-bug check the SRS expected result, so they fail until the app is fixed.
+  The bug ID is that of the Group 14 final report:
+  - BUG_M6_003: the catalog shows an out-of-stock plant as "In Stock" with an enabled Buy button
 
   Background:
     Given these catalog plants exist under one main category:
@@ -45,7 +46,7 @@ Feature: M6 Common Navigation, Plant Catalog and Plant Details - UI
     When I go to page 2 of the catalog
     Then the catalog should show plants 13 to 14 in name order with the summary "Showing 13–14 of 14 plants"
 
-  @TC_UI_Catalog_03 @known-bug @BUG_M6_002
+  @TC_UI_Catalog_03 @known-bug @BUG_M6_003
   Scenario: Stock badge and Buy button follow the stock rules
     When I open the Plant Catalog for the main category
     Then the cards should show these stock badges:
