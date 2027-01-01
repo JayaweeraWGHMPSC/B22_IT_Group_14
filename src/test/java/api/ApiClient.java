@@ -164,6 +164,43 @@ public final class ApiClient {
         return authSpec(token).when().get("/api/admin/plants/{id}", id);
     }
 
+    // ---------- M1: Dashboard and User Management ----------
+
+    public static Response getDashboardSummary(String token) {
+        return authSpec(token).when().get("/api/admin/dashboard/summary");
+    }
+
+    /** path examples: "users", "sales", "plants", "categories/main". */
+    public static Response getAdminList(String token, String path, Map<String, ?> queryParams) {
+        return authSpec(token).queryParams(queryParams).when().get("/api/admin/" + path);
+    }
+
+    public static Response listUsers(String token, Map<String, ?> queryParams) {
+        return getAdminList(token, "users", queryParams);
+    }
+
+    public static Response activateUser(String token, int id) {
+        return authSpec(token).when().patch("/api/admin/users/{id}/activate", id);
+    }
+
+    public static Response deactivateUser(String token, int id) {
+        return authSpec(token).when().patch("/api/admin/users/{id}/deactivate", id);
+    }
+
+    public static Response createSale(String adminToken, int plantId, int quantity) {
+        return authSpec(adminToken).body(Map.of("plantId", plantId, "quantity", quantity))
+                .when().post("/api/admin/sales");
+    }
+
+    public static Response getMyPurchases(String clientToken) {
+        return authSpec(clientToken).when().get("/api/client/purchases");
+    }
+
+    public static Response adminLoginRaw(String username, String password) {
+        return baseSpec().body(Map.of("username", username, "password", password))
+                .when().post("/api/admin/auth/login");
+    }
+
     public static void tryDeleteQuietly(Runnable action) {
         try {
             action.run();
