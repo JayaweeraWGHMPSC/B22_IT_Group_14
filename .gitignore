@@ -28,3 +28,6 @@ reports/
 screenshots/
 *.log
 config.local.properties
+
+# The app under test and the assignment files
+IS4600_Group_Assignment_2026_Task3/

@@ -19,6 +19,7 @@ Feature: M4 Sales Management and Sell Plant - API
     Given plant "Fern" exists with price 8.00 and stock 5
     When I sell 5 of "Fern" via API
     Then the response status code should be 201
+    And the response should have success true and message "Sale completed successfully"
     And the sale total should be 40.00
     And plant "Fern" should have 0 in stock
     And plant "Fern" should not be in the in-stock list
@@ -57,6 +58,7 @@ Feature: M4 Sales Management and Sell Plant - API
   Scenario: Empty request body
     When I send a sale with an empty body
     Then the response status code should be 400
+    And the response should have success false and message "Validation failed"
     And the response field error for "plantId" should be "Plant is required"
     And the response field error for "quantity" should be "Quantity is required"
 
@@ -94,6 +96,7 @@ Feature: M4 Sales Management and Sell Plant - API
     Then the response status code should be 200
     And the response should have success true and message "Sales retrieved successfully"
     And the list should hold 10 sales, newest first, each with the right total
+    And the list should include customers "Admin" and "user"
 
   @TC_API_Sales_11
   Scenario: Customer type filter
@@ -127,6 +130,7 @@ Feature: M4 Sales Management and Sell Plant - API
     And that sale happened at "2026-11-25 19:00:00" UTC
     When I request the sales list from "2026-11-26" to "2026-11-26"
     Then that sale should be in the list: yes
+    And that sale should have sold date "2026-11-25T19:00:00Z"
     When I request the sales list from "2026-11-25" to "2026-11-25"
     Then that sale should be in the list: no
 
