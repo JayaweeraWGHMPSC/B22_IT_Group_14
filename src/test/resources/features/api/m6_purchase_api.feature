@@ -2,10 +2,10 @@
 Feature: M6 Buy Plant and My Purchases - API
   API test cases 06 to 14 from TestCaseDocument_M6_224244E (SRS v2.2).
   Plant names get a unique suffix. "john_01" is registered with a unique username.
-  Scenarios tagged @known-bug check the SRS expected result, so they fail until the app is fixed:
-  - BUG_M6_001: My Purchases also returns the purchases of other Clients
-  - BUG_API_002: a registered Client cannot log in
-  - BUG_API_003: a purchase does not reduce the stock
+  Scenarios tagged @known-bug check the SRS expected result, so they fail until the app is fixed.
+  The bug IDs are those of the Group 14 final report:
+  - BUG_M6_001: a purchase does not reduce the stock
+  - BUG_M6_002: My Purchases also returns the purchases of other Clients
 
   @TC_API_Catalog_06
   Scenario: Client gets the Buy Plant data with the exact stock
@@ -16,7 +16,7 @@ Feature: M6 Buy Plant and My Purchases - API
     And the response should have success true and message "Purchase details retrieved successfully"
     And the Buy Plant data should show "Fern" with unit price "8.00" and 4 available
 
-  @TC_API_Catalog_07 @known-bug @BUG_API_003
+  @TC_API_Catalog_07 @known-bug @BUG_M6_001
   Scenario: Client buys a plant and the Admin sees the sale
     Given plant "Fern" exists with price 8.00 and stock 4
     And I am authenticated as a Client via API
@@ -78,14 +78,13 @@ Feature: M6 Buy Plant and My Purchases - API
     And the response should have success false and message "You do not have permission to access this resource"
     And plant "Rose" should have 10 in stock
 
-  @TC_API_Catalog_12 @known-bug @BUG_M6_001 @BUG_API_002
+  @TC_API_Catalog_12 @known-bug @BUG_M6_002
   Scenario: Each Client sees only their own purchases
     Given plant "Rose" exists with price 12.50 and stock 10
     And plant "Fern" exists with price 8.00 and stock 4
-    And a Client "john_01" is registered
+    And a Client "john_01" is registered like on the web page
     And the Client has bought 1 of "Rose"
-    And the Client has bought 1 of "Fern"
-    And that purchase belongs to Client "john_01"
+    And Client "john_01" has bought 1 of "Fern"
     And I am authenticated as a Client via API
     When I request My Purchases with the current token
     Then the response status code should be 200
@@ -106,7 +105,7 @@ Feature: M6 Buy Plant and My Purchases - API
     And I request My Purchases with the current token
     Then the returned purchase of "Fern" should show unit price "8.00" and total "16.00"
 
-  @TC_API_Catalog_14 @known-bug @BUG_API_003
+  @TC_API_Catalog_14 @known-bug @BUG_M6_001
   Scenario: Stock never goes negative when 6 purchases are sent at once
     Given plant "Race" exists with price 5.00 and stock 3
     And I am authenticated as a Client via API
