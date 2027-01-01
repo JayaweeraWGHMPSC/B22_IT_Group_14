@@ -201,6 +201,24 @@ public final class ApiClient {
                 .when().post("/api/admin/auth/login");
     }
 
+    // ---------- M3: Plant Management ----------
+
+    /** Takes the JSON as text so tests can send missing fields, 2.5, 10.500 or "7.00" exactly as written. */
+    public static Response createPlantJson(String token, String json) {
+        return authSpec(token).contentType("application/json; charset=UTF-8").body(json)
+                .when().post("/api/admin/plants");
+    }
+
+    public static Response updatePlant(String token, int id, String name, int categoryId, double price, int quantity) {
+        return authSpec(token)
+                .body(Map.of("name", name, "categoryId", categoryId, "price", price, "quantity", quantity))
+                .when().put("/api/admin/plants/{id}", id);
+    }
+
+    public static Response listPlants(String token, Map<String, ?> queryParams) {
+        return getAdminList(token, "plants", queryParams);
+    }
+
     // ---------- M6: Plant Catalog ----------
 
     /** The catalog is public, so no token is sent. */
@@ -228,11 +246,6 @@ public final class ApiClient {
     /** Takes the raw body, so a test can leave the quantity out or send a decimal. */
     public static Response purchase(String token, Map<String, ?> body) {
         return authSpec(token).body(body).when().post("/api/client/purchases");
-    }
-
-    public static Response updatePlant(String token, int id, String name, int categoryId, double price, int quantity) {
-        Map<String, Object> body = Map.of("name", name, "categoryId", categoryId, "price", price, "quantity", quantity);
-        return authSpec(token).body(body).when().put("/api/admin/plants/{id}", id);
     }
 
     // ---------- M5: Registration, Health and General Request Errors ----------
