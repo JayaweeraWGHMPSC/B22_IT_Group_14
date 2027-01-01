@@ -82,6 +82,14 @@
             <version>${jackson.version}</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- only used to back-date sales for the date tests -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.1.0</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
