@@ -28,7 +28,8 @@ Feature: M5 Registration, Health and General Request Errors - API
     And the registered account should have role "CLIENT" and status "ACTIVE"
     And the Admin login should reject the registered account
 
-  @TC_API_Registration_03
+  # The last steps check BUG_M5_002: a name of only spaces is also an empty name.
+  @TC_API_Registration_03 @known-bug @BUG_M5_002
   Scenario: An empty body returns the required message of all five fields
     When I register via API with an empty JSON object
     Then the response status code should be 400
@@ -39,6 +40,13 @@ Feature: M5 Registration, Health and General Request Errors - API
       | username        | Username is required         |
       | password        | Password is required         |
       | confirmPassword | Please confirm your password |
+    When I register via API with a fullName of 3 normal spaces
+    Then the response status code should be 400
+    And the response field error for "fullName" should be "Full name is required"
+    When I register via API with a fullName of 3 non-breaking spaces
+    Then the response status code should be 400
+    And the response field error for "fullName" should be "Full name is required"
+    And no account should have been created
 
   # The 100-character email uses 50 characters before the @. Longer parts are checked in cases 14 and 15.
   @TC_API_Registration_04
@@ -150,14 +158,3 @@ Feature: M5 Registration, Health and General Request Errors - API
     When I register via API with an email of 31 characters before the @ and a 64-character domain name
     Then the response status code should be 201
     And the response should have success true and message "Registration successful. Please log in."
-
-  # Extra check for a reported bug. It has no test case of its own (related: TC_UI_Registration_12, TC_API_Registration_03).
-  @known-bug @BUG_M5_002
-  Scenario: A full name of only spaces is rejected, also with non-breaking spaces
-    When I register via API with a fullName of 3 normal spaces
-    Then the response status code should be 400
-    And the response field error for "fullName" should be "Full name is required"
-    When I register via API with a fullName of 3 non-breaking spaces
-    Then the response status code should be 400
-    And the response field error for "fullName" should be "Full name is required"
-    And no account should have been created
