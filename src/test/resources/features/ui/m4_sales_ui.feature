@@ -109,14 +109,17 @@ Feature: M4 Sales Management and Sell Plant - UI
   Scenario: Columns, paging and summary with 12 sales
     Given plant "Rose" exists with price 12.50 and stock 40
     And the Admin has made 11 sales of "Rose"
+    And that sale happened at "2026-11-10 06:30:00" UTC
     And the Client has bought 1 of "Rose"
     And I am logged in to the Admin App
     When I open the Sales page for plant "Rose"
     Then the columns should be "Plant, Quantity, Total price, Sold date, Customer, Actions"
     And 10 rows should be shown with the summary "Showing 1–10 of 12 sales"
     And every row should show total "12.50" and a Sri Lanka date
+    And the newest row should have customer "user" and the others "Admin"
     When I go to page 2
     Then 2 rows should be shown with the summary "Showing 11–12 of 12 sales"
+    And the last row should be dated "10 Nov 2026, 12:00"
 
   @TC_UI_Sales_11
   Scenario: Search is partial and ignores case
