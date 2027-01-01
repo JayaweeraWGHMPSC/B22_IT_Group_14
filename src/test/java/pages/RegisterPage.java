@@ -59,6 +59,9 @@ public class RegisterPage extends BasePage {
     }
 
     public void clickRegister() {
+        // the page scrolls smoothly by default, so an instant scroll is needed before clicking
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", waitVisible(REGISTER_BUTTON));
         click(REGISTER_BUTTON);
     }
 
