@@ -17,6 +17,7 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class M4SalesApiSteps {
@@ -122,6 +123,11 @@ public class M4SalesApiSteps {
         send(Map.of("plantId", plantId(key), "quantity", quantity));
     }
 
+    @When("I sell the large quantity {long} of {string} via API")
+    public void sellLargeQuantity(long quantity, String key) {
+        send(Map.of("plantId", plantId(key), "quantity", quantity));
+    }
+
     @When("I send a sale with an empty body")
     public void sellEmptyBody() {
         send(Map.of());
@@ -166,6 +172,12 @@ public class M4SalesApiSteps {
         assertEquals("Admin", response.jsonPath().getString("data.customer"));
         assertEquals("ADMIN", response.jsonPath().getString("data.customerType"));
         assertTrue(response.jsonPath().getString("data.soldDate").endsWith("Z"));
+    }
+
+    @Then("the response should have an error for the quantity field")
+    public void quantityHasError() {
+        Response response = context.getLastResponse();
+        assertNotNull(response.jsonPath().getString("errors.quantity"), "No quantity error: " + response.asString());
     }
 
     @Then("the sale total should be {double}")

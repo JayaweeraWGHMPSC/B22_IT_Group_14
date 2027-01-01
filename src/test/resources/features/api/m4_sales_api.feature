@@ -1,6 +1,7 @@
 @api @m4
 Feature: M4 Sales Management and Sell Plant - API
-  15 API test cases from TestCaseDocument_M4_224052M (SRS v2.2).
+  15 API test cases from TestCaseDocument_M4_224052M (SRS v2.2),
+  plus one extra check for BUG_M4_002.
 
   Background:
     Given I am authenticated as an Admin via API
@@ -70,12 +71,12 @@ Feature: M4 Sales Management and Sell Plant - API
     And the response field error for "quantity" should be "Quantity must be a whole number"
     And plant "Rose" should have 10 in stock
 
-  # Swagger lists this under 400, SRS 4.6 suggests 404. Swagger is followed for status codes.
-  @TC_API_Sales_08
+  # Swagger lists this under 400, but the final report follows SRS 4.6, which says 404.
+  @TC_API_Sales_08 @known-bug @BUG_M4_001
   Scenario: Unknown plant ID
     When I sell 1 of the plant ID 999999 via API
-    Then the response status code should be 400
-    And the response field error for "plantId" should be "Plant not found"
+    Then the response status code should be 404
+    And the response should have success false and message "Plant not found"
 
   @TC_API_Sales_09
   Scenario: Client token cannot create or list sales
@@ -134,7 +135,14 @@ Feature: M4 Sales Management and Sell Plant - API
     When I request the sales list from "2026-11-25" to "2026-11-25"
     Then that sale should be in the list: no
 
-  @TC_API_Sales_15 @known-bug @BUG_M4_001
+  @TC_API_Sales_15 @known-bug @BUG_M4_003
   Scenario: Same sale deleted by 5 requests at once
     Given plant "FernMini" exists with price 8.00 and stock 10
     Then deleting a sale of 4 "FernMini" 5 times at once should succeed once and give "Sale not found" to the rest
+
+  @known-bug @BUG_M4_002
+  Scenario: Quantity above the whole-number range shows a quantity error
+    Given plant "Rose" exists with price 12.50 and stock 10
+    When I sell the large quantity 2147483648 of "Rose" via API
+    Then the response status code should be 400
+    And the response should have an error for the quantity field
