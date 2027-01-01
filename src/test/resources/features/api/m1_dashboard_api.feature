@@ -116,7 +116,7 @@ Feature: M1 Dashboard and User Management - API Automation
     And the response should have success false and message "User is already inactive"
     And Client "john" should have status "INACTIVE" in the user list
 
-  # TC 11 and 12 use the default Client, because new Clients cannot log in (BUG_API_002).
+  # TC 11 and 12 use the default Client, because new Clients cannot log in (BUG_M5_001).
   @TC_API_Dashboard_11
   Scenario: An existing Client token stops working when the Client is deactivated
     Given I am authenticated as an Admin via API
@@ -159,7 +159,7 @@ Feature: M1 Dashboard and User Management - API Automation
     And the Admin account can still log in
 
   # The bug depends on timing, so the 6 parallel requests are repeated for several rounds.
-  @TC_API_Dashboard_15 @known-bug @BUG_M1_004
+  @TC_API_Dashboard_15 @known-bug @BUG_M1_003
   Scenario: Only one of 6 deactivate requests sent at the same time succeeds
     Given I am authenticated as an Admin via API
     And a Client "john" is registered
