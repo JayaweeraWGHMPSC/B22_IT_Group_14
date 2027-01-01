@@ -31,4 +31,9 @@ public class ClientLoginPage extends BasePage {
         type(PASSWORD_INPUT, password);
         click(LOGIN_BUTTON);
     }
+
+    public boolean isAlertAboveForm() {
+        int alertTop = waitVisible(By.cssSelector(".alert, [role='alert'], [role='status']")).getRect().getY();
+        return alertTop < waitVisible(USERNAME_INPUT).getRect().getY();
+    }
 }
