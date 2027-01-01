@@ -235,6 +235,27 @@ public final class ApiClient {
         return authSpec(token).body(body).when().put("/api/admin/plants/{id}", id);
     }
 
+    // ---------- M5: Registration, Health and General Request Errors ----------
+
+    public static final String REGISTER_PATH = "/api/client/public/auth/register";
+
+    /** Takes the raw body, so a test can leave fields out or add extra ones. */
+    public static Response register(Map<String, ?> body) {
+        return baseSpec().body(body).when().post(REGISTER_PATH);
+    }
+
+    /** Sends the text exactly as given, for malformed JSON and wrong Content-Type tests. */
+    public static Response registerRaw(String contentType, String body) {
+        return RestAssured.given().baseUri(ConfigReader.baseUrl())
+                .contentType(contentType).accept(ContentType.JSON)
+                .body(body).when().post(REGISTER_PATH);
+    }
+
+    /** Sends a request with no body. A null token sends no Authorization header. */
+    public static Response send(String method, String path, String token) {
+        return authSpec(token).when().request(method, path);
+    }
+
     public static void tryDeleteQuietly(Runnable action) {
         try {
             action.run();
