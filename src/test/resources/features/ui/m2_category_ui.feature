@@ -1,11 +1,10 @@
 @ui @m2
 Feature: M2 Category Management - UI Automation
-  Automates all 15 UI test cases from M2_Category_TestCases - v2.pdf (224103X, Group 14),
-  plus a dedicated branding defect check for BUG_M2_002.
+  Automates all 15 UI test cases from M2_Category_TestCases - v2.pdf (224103X, Group 14).
   Known defects from BugReport_M2_224103X.pdf are tagged @known-bug with their Bug ID
   and assert the SRS expected behaviour.
 
-  @TC_UI_Category_List_001
+  @TC_UI_Category_List_001 @known-bug @BUG_M2_002
   Scenario: Category List page loads with default sort and page size for an Admin
     Given at least 12 categories exist in the system
     And I am logged in to the Admin App
@@ -13,6 +12,7 @@ Feature: M2 Category Management - UI Automation
     Then the Category List table should display at most 10 rows sorted by ID ascending
     And the summary line should show page 1 of at least 12 categories
     And the pagination controls should be displayed
+    And the Admin top bar branding text should be "QA Training App · Admin"
 
   @TC_UI_Category_Search_001
   Scenario: Admin can search categories using a partial name in lower case
@@ -142,9 +142,3 @@ Feature: M2 Category Management - UI Automation
     And I am not logged in to the Admin App
     When I navigate directly to the Edit Category page for "guestEditCat"
     Then I should be redirected to "/admin/login"
-
-  @known-bug @BUG_M2_002
-  Scenario: Admin App top navigation bar displays the correctly spelled application name
-    Given I am logged in to the Admin App
-    When I open the Category List page
-    Then the Admin top bar branding text should be "QA Training App · Admin"
