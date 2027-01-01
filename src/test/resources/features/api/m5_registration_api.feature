@@ -2,8 +2,10 @@
 Feature: M5 Registration, Health and General Request Errors - API
   Automates the 15 API test cases from the M5 test case document (224095V, Group 14), based on SRS v2.2.
   Clients cannot be deleted in the app, so john_01, eve_01 and the other accounts get a unique username and email.
-  Scenarios tagged @known-bug check the SRS expected result, so they fail until the app is fixed:
-  - BUG_M5_001: a Client registered through the API cannot log in (also tagged BUG_API_002 in M2 and M6)
+  Scenarios tagged @known-bug check the SRS expected result, so they fail until the app is fixed.
+  The bug IDs are those of the Group 14 final report:
+  - BUG_M5_001: a Client registered through the API cannot log in (also tagged BUG_API_002 in M2)
+  - BUG_M5_002: a full name of only non-breaking spaces is accepted
   - BUG_M5_003: a 100-character email with 65 characters before the @ is rejected
   - BUG_M5_004: a 100-character email with a 64-character domain name is rejected
 
@@ -148,3 +150,14 @@ Feature: M5 Registration, Health and General Request Errors - API
     When I register via API with an email of 31 characters before the @ and a 64-character domain name
     Then the response status code should be 201
     And the response should have success true and message "Registration successful. Please log in."
+
+  # Extra check for a reported bug. It has no test case of its own (related: TC_UI_Registration_12, TC_API_Registration_03).
+  @known-bug @BUG_M5_002
+  Scenario: A full name of only spaces is rejected, also with non-breaking spaces
+    When I register via API with a fullName of 3 normal spaces
+    Then the response status code should be 400
+    And the response field error for "fullName" should be "Full name is required"
+    When I register via API with a fullName of 3 non-breaking spaces
+    Then the response status code should be 400
+    And the response field error for "fullName" should be "Full name is required"
+    And no account should have been created
