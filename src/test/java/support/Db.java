@@ -24,17 +24,4 @@ public final class Db {
             throw new IllegalStateException("Could not set sold_at for sale " + saleId, e);
         }
     }
-
-    /** Gives a purchase to another Client without needing that Client's login. */
-    public static void setCustomer(int saleId, int clientId) {
-        try (Connection db = DriverManager.getConnection(ConfigReader.get("db.url"),
-                ConfigReader.get("db.username"), ConfigReader.get("db.password"));
-             PreparedStatement sql = db.prepareStatement("UPDATE sales SET customer_id = ? WHERE id = ?")) {
-            sql.setInt(1, clientId);
-            sql.setInt(2, saleId);
-            sql.executeUpdate();
-        } catch (SQLException e) {
-            throw new IllegalStateException("Could not set the customer of sale " + saleId, e);
-        }
-    }
 }

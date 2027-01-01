@@ -110,10 +110,7 @@ A ready-to-use `Jenkinsfile` is included at the repository root. It checks `BASE
 
 Because the QA Training App defaults to port `8080`, run Jenkins on a separate port (for example `8081`).
 
-To set up the job:
-1. Make sure `java` (21), `mvn` and Google Chrome are available to the user that runs Jenkins.
-2. **New Item → Pipeline → Pipeline script from SCM → Git**, enter the repository URL and branch, and keep the script path `Jenkinsfile`.
-3. Click **Build Now** once, so that Jenkins reads the parameters. After that use **Build with Parameters**.
+**Run on every merge to `main`:** create a Pipeline job with *Pipeline script from SCM*, this repository and the branch `*/main`, then start the first build by hand. After that, Jenkins checks GitHub every 5 minutes and runs when `main` has new commits. The app and MySQL must be running. If the app uses a different database from `config.properties`, set the global environment variable `QA_DB_URL` in Jenkins.
 
-Set `MODULE` to `m1` … `m6` to run one module only. It applies to both the regression stage and the known-bug stage. The default `all` runs every module.
+**Run one module:** use **Build with Parameters** and set `MODULE`, for example `m5` for Registration, Health and Request Errors. It applies to the regression stage and the known-bug stage. The default `all` runs every module.
 

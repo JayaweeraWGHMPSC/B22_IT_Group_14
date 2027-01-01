@@ -5,7 +5,6 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
-import support.Db;
 import support.TestContext;
 
 import java.math.BigDecimal;
@@ -14,6 +13,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
@@ -24,21 +24,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** API steps for M6 Buy Plant and My Purchases. Plants are created by the M4 steps, Clients by the M1 steps. */
+/** API steps for M6 Buy Plant and My Purchases. Plants are created by the M4 steps. */
 public class M6PurchaseApiSteps {
 
-    /** The password the M1 step gives every Client it registers. */
     public static final String REGISTERED_PASSWORD = "Password1";
 
     private final TestContext context;
     private final M4SalesApiSteps plants;
-    private final M1DashboardApiSteps clients;
+    private final Map<String, String> usernames = new HashMap<>();
     private final List<Response> parallelResponses = new ArrayList<>();
 
-    public M6PurchaseApiSteps(TestContext context, M4SalesApiSteps plants, M1DashboardApiSteps clients) {
+    public M6PurchaseApiSteps(TestContext context, M4SalesApiSteps plants) {
         this.context = context;
         this.plants = plants;
-        this.clients = clients;
     }
 
     // ---------- helpers ----------
@@ -66,6 +64,14 @@ public class M6PurchaseApiSteps {
         salesOf(key).forEach(sale -> context.rememberSale((Integer) sale.get("id")));
     }
 
+    public String username(String clientKey) {
+        return usernames.get(clientKey);
+    }
+
+    private String login(String clientKey) {
+        return ApiClient.login("/api/client/public/auth/login", username(clientKey), REGISTERED_PASSWORD);
+    }
+
     private static void assertMoney(String expected, Object actual) {
         assertEquals(0, new BigDecimal(expected).compareTo(new BigDecimal(actual.toString())),
                 "Expected " + expected + " but got " + actual);
@@ -73,16 +79,25 @@ public class M6PurchaseApiSteps {
 
     // ---------- setup ----------
 
-    @Given("I am authenticated as Client {string} via API")
-    public void authenticatedAsClient(String clientKey) {
-        context.setActiveToken(ApiClient.login("/api/client/public/auth/login",
-                clients.client(clientKey).username(), REGISTERED_PASSWORD));
+    @Given("a Client {string} is registered like on the web page")
+    public void clientIsRegistered(String clientKey) {
+        String username = "m6_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
+        Response response = ApiClient.registerClientLikeWebPage("M6 Test Client", username + "@example.com",
+                username, REGISTERED_PASSWORD);
+        assertEquals(201, response.statusCode(), response.asString());
+        usernames.put(clientKey, username);
     }
 
-    /** Registered Clients cannot log in (BUG_API_002), so the purchase is made by "user" and then handed over. */
-    @Given("that purchase belongs to Client {string}")
-    public void purchaseBelongsTo(String clientKey) {
-        Db.setCustomer(plants.lastSaleId(), clients.client(clientKey).id());
+    @Given("I am authenticated as Client {string} via API")
+    public void authenticatedAsClient(String clientKey) {
+        context.setActiveToken(login(clientKey));
+    }
+
+    @Given("Client {string} has bought {int} of {string}")
+    public void clientHasBought(String clientKey, int quantity, String key) {
+        Response response = ApiClient.purchasePlant(login(clientKey), plants.plantId(key), quantity);
+        assertEquals(201, response.statusCode(), response.asString());
+        rememberForCleanup(response);
     }
 
     @When("the Admin changes the price of {string} to {double}")
