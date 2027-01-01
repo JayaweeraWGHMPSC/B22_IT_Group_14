@@ -131,6 +131,17 @@ public class M5RegistrationApiSteps {
         register(validFormWith(field, value));
     }
 
+    /** kind is "normal" or "non-breaking" (U+00A0), which looks the same on the page. */
+    @When("I register via API with a fullName of {int} {word} spaces")
+    public void registerWithSpacesAsName(int count, String kind) {
+        String space = switch (kind) {
+            case "normal" -> " ";
+            case "non-breaking" -> "\u00a0";
+            default -> throw new IllegalArgumentException("Unknown kind of space: " + kind);
+        };
+        register(validFormWith("fullName", space.repeat(count)));
+    }
+
     @When("I register via API with an email of {int} characters before the @ and a {int}-character domain name")
     public void registerWithEmailParts(int localLength, int domainLength) {
         String email = email(localLength, domainLength);

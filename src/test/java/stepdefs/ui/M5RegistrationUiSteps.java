@@ -122,6 +122,18 @@ public class M5RegistrationUiSteps {
         submit(M5RegistrationApiSteps.validFormWith(field(label), value));
     }
 
+    /** Every emoji is one character for the user, but two UTF-16 units in Java and JavaScript. */
+    @When("I submit the registration form with a Full Name of {int} emoji")
+    public void iSubmitWithEmojiName(int count) {
+        String name = "\uD83C\uDF31".repeat(count);
+        lastForm = M5RegistrationApiSteps.validForm();
+        page().open();
+        page().fill(lastForm);
+        page().insertInto("fullName", name);
+        assertEquals(name, page().value("fullName"), "Typed Full Name");
+        page().clickRegister();
+    }
+
     @When("I submit the registration form with the {word} of Client {string}")
     public void iSubmitWithValueOfClient(String field, String key) {
         submit(M5RegistrationApiSteps.validFormWith(field, data.valueOfClient(field, key)));
@@ -157,7 +169,7 @@ public class M5RegistrationUiSteps {
 
     @Then("the registration should succeed")
     public void registrationSucceeds() {
-        page().waitForUrlContains("/client/login");
+        page().waitForLoginPage();
         page().waitForAlertMessage("Registration successful. Please log in.");
     }
 
