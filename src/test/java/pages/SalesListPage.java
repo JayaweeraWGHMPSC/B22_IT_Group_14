@@ -116,7 +116,7 @@ public class SalesListPage extends BasePage {
 
     private void scrollAndClick(By locator) {
         WebElement element = waitVisible(locator);
-        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'})", element);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", element);
         click(locator);
     }
 }

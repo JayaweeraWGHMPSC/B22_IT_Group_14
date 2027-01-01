@@ -207,6 +207,12 @@ public class M4SalesApiSteps {
         }
     }
 
+    @Then("the list should include customers {string} and {string}")
+    public void listShouldIncludeCustomers(String first, String second) {
+        List<String> customers = context.getLastResponse().jsonPath().getList("data.content.customer");
+        assertTrue(customers.containsAll(List.of(first, second)), "Customers: " + customers);
+    }
+
     @Then("filtering {string} sales by customer type {word} should return only {string}")
     public void filterByCustomerType(String key, String type, String customers) {
         Response response = ApiClient.listSales(context.getActiveToken(),
@@ -220,6 +226,12 @@ public class M4SalesApiSteps {
     public void saleInList(String expected) {
         List<Integer> ids = context.getLastResponse().jsonPath().getList("data.content.id");
         assertEquals(expected.equals("yes"), ids.contains(lastSaleId), "Sales returned: " + ids);
+    }
+
+    @Then("that sale should have sold date {string}")
+    public void saleHasSoldDate(String utcDate) {
+        assertEquals(utcDate, context.getLastResponse().jsonPath()
+                .getString("data.content.find { it.id == " + lastSaleId + " }.soldDate"));
     }
 
     @Then("that sale should no longer be listed")

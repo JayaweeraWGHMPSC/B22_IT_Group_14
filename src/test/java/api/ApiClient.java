@@ -219,6 +219,56 @@ public final class ApiClient {
         return getAdminList(token, "plants", queryParams);
     }
 
+    // ---------- M6: Plant Catalog ----------
+
+    /** The catalog is public, so no token is sent. */
+    public static Response listPublicPlants(Map<String, ?> query) {
+        return baseSpec().queryParams(query).when().get("/api/client/public/plants");
+    }
+
+    // ---------- M6: Buy Plant ----------
+
+    /**
+     * Registers with the header the web page sends. Without it the app creates an account
+     * that cannot log in (BUG_M5_001 in the Group 14 final report).
+     */
+    public static Response registerClientLikeWebPage(String fullName, String email, String username, String password) {
+        Map<String, Object> body = Map.of("fullName", fullName, "email", email, "username", username,
+                "password", password, "confirmPassword", password);
+        return baseSpec().header("X-Requested-With", "XMLHttpRequest").body(body)
+                .when().post("/api/client/public/auth/register");
+    }
+
+    public static Response getBuyInfo(String clientToken, int plantId) {
+        return authSpec(clientToken).when().get("/api/client/plants/{id}/buy-info", plantId);
+    }
+
+    /** Takes the raw body, so a test can leave the quantity out or send a decimal. */
+    public static Response purchase(String token, Map<String, ?> body) {
+        return authSpec(token).body(body).when().post("/api/client/purchases");
+    }
+
+    // ---------- M5: Registration, Health and General Request Errors ----------
+
+    public static final String REGISTER_PATH = "/api/client/public/auth/register";
+
+    /** Takes the raw body, so a test can leave fields out or add extra ones. */
+    public static Response register(Map<String, ?> body) {
+        return baseSpec().body(body).when().post(REGISTER_PATH);
+    }
+
+    /** Sends the text exactly as given, for malformed JSON and wrong Content-Type tests. */
+    public static Response registerRaw(String contentType, String body) {
+        return RestAssured.given().baseUri(ConfigReader.baseUrl())
+                .contentType(contentType).accept(ContentType.JSON)
+                .body(body).when().post(REGISTER_PATH);
+    }
+
+    /** Sends a request with no body. A null token sends no Authorization header. */
+    public static Response send(String method, String path, String token) {
+        return authSpec(token).when().request(method, path);
+    }
+
     public static void tryDeleteQuietly(Runnable action) {
         try {
             action.run();
