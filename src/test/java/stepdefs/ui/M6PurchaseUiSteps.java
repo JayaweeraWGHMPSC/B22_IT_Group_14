@@ -9,7 +9,6 @@ import pages.ClientHeader;
 import pages.ClientLoginPage;
 import pages.MyPurchasesPage;
 import pages.PlantDetailsPage;
-import stepdefs.api.M1DashboardApiSteps;
 import stepdefs.api.M4SalesApiSteps;
 import stepdefs.api.M6PurchaseApiSteps;
 import support.DriverFactory;
@@ -32,13 +31,11 @@ public class M6PurchaseUiSteps {
     private static final String YELLOW = "255, 243, 205";
 
     private final M4SalesApiSteps plants;
-    private final M1DashboardApiSteps clients;
     private final M6PurchaseApiSteps purchasesApi;
     private final Set<String> confirmedPlants = new HashSet<>();
 
-    public M6PurchaseUiSteps(M4SalesApiSteps plants, M1DashboardApiSteps clients, M6PurchaseApiSteps purchasesApi) {
+    public M6PurchaseUiSteps(M4SalesApiSteps plants, M6PurchaseApiSteps purchasesApi) {
         this.plants = plants;
-        this.clients = clients;
         this.purchasesApi = purchasesApi;
     }
 
@@ -223,7 +220,7 @@ public class M6PurchaseUiSteps {
         purchases().waitForAlertMessage("You have been logged out successfully.");
         ClientLoginPage login = new ClientLoginPage(driver());
         login.open();
-        login.login(clients.client(clientKey).username(), M6PurchaseApiSteps.REGISTERED_PASSWORD);
+        login.login(purchasesApi.username(clientKey), M6PurchaseApiSteps.REGISTERED_PASSWORD);
         login.waitForUrlContains("/client/plants");
     }
 
