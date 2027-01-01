@@ -17,7 +17,7 @@ pipeline {
         string(name: 'TAGS', defaultValue: 'not @known-bug', description: 'Cucumber tag expression for the regression gate')
         booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Run Chrome in headless mode')
         booleanParam(name: 'RUN_KNOWN_BUGS', defaultValue: true, description: 'Run @known-bug scenarios as a non-blocking stage')
-        choice(name: 'MODULE', choices: ['all', 'm1', 'm2', 'm4', 'm5', 'm6'], description: 'Run every module, or only one (m5 = Registration, Health and Request Errors)')
+        choice(name: 'MODULE', choices: ['all', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6'], description: 'Run every module, or only one (m5 = Registration, Health and Request Errors)')
     }
 
     // Optional: uncomment if JDK/Maven are configured under Manage Jenkins -> Tools
