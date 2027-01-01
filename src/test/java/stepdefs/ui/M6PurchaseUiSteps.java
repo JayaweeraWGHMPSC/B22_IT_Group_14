@@ -161,6 +161,14 @@ public class M6PurchaseUiSteps {
                 .map(MyPurchasesPage.Row::plant).toList().equals(expected));
     }
 
+    /** Opens the page again and waits for real rows, because the table first shows a "Loading…" row. */
+    @Then("the loaded purchases should not include {string}")
+    public void purchasesDoNotInclude(String key) {
+        purchases().open();
+        List<String> shown = purchases().rows().stream().map(MyPurchasesPage.Row::plant).toList();
+        assertFalse(shown.contains(plants.plantName(key)), "My Purchases shows " + shown);
+    }
+
     @Then("the purchases table should have the columns {string}")
     public void columns(String columns) {
         assertEquals(List.of(columns.split(", ")), purchases().headers());
