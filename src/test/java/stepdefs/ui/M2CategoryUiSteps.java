@@ -270,9 +270,10 @@ public class M2CategoryUiSteps {
 
     @Then("I should be redirected to the Category List page")
     public void redirectedToCategoryList() {
-        listPage().waitForUrlContains("/admin/categories");
-        assertFalse(listPage().getCurrentUrl().contains("/add"),
-                "Expected redirect away from /add, current URL: " + listPage().getCurrentUrl());
+        listPage().waitForUrlContainsExcluding("/admin/categories", "/add");
+        String currentUrl = listPage().getCurrentUrl();
+        assertFalse(currentUrl.contains("/add"),
+                "Expected redirect away from /add, current URL: " + currentUrl);
     }
 
     @Then("the alert message {string} should be displayed")

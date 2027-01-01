@@ -49,6 +49,13 @@ public abstract class BasePage {
         wait.until(ExpectedConditions.urlContains(urlPart));
     }
 
+    public void waitForUrlContainsExcluding(String requiredPart, String excludedPart) {
+        wait.until(d -> {
+            String url = d.getCurrentUrl();
+            return url != null && url.contains(requiredPart) && !url.contains(excludedPart);
+        });
+    }
+
     public void openPath(String path) {
         driver.get(ConfigReader.baseUrl() + path);
     }
