@@ -104,3 +104,9 @@ Default settings live in `src/test/resources/config.properties` and can be overr
 mvn test "-Dbase.url=http://localhost:8080" "-Dheadless=true"
 ```
 Refer to `http://localhost:8080/v3/api-docs/0-all` for exact endpoint paths and request/response schemas when implementing new modules.
+
+## CI/CD (Jenkins)
+A ready-to-use `Jenkinsfile` is included at the repository root. It checks `BASE_URL/api/health`, runs the regression gate (`not @known-bug`) in headless Chrome, runs `@known-bug` scenarios in a non-blocking stage, and archives both Cucumber HTML/JSON reports under `target/cucumber-reports/`.
+
+Because the QA Training App defaults to port `8080`, run Jenkins on a separate port (for example `8081`).
+
