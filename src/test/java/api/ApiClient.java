@@ -210,6 +210,17 @@ public final class ApiClient {
 
     // ---------- M6: Buy Plant ----------
 
+    /**
+     * Registers with the header the web page sends. Without it the app creates an account
+     * that cannot log in (BUG_M5_001 in the Group 14 final report).
+     */
+    public static Response registerClientLikeWebPage(String fullName, String email, String username, String password) {
+        Map<String, Object> body = Map.of("fullName", fullName, "email", email, "username", username,
+                "password", password, "confirmPassword", password);
+        return baseSpec().header("X-Requested-With", "XMLHttpRequest").body(body)
+                .when().post("/api/client/public/auth/register");
+    }
+
     public static Response getBuyInfo(String clientToken, int plantId) {
         return authSpec(clientToken).when().get("/api/client/plants/{id}/buy-info", plantId);
     }
