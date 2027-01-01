@@ -1,6 +1,8 @@
 package stepdefs.ui;
 
 import io.cucumber.java.After;
+import io.cucumber.java.AfterStep;
+import io.cucumber.java.Scenario;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import pages.PlantFormPage;
@@ -52,6 +54,15 @@ public class M3PlantUiSteps {
             if (id != null) {
                 context.rememberPlant(name, id);
             }
+        }
+    }
+
+    /** For watching a test: -Dslow=3000 waits 3 seconds after each step, and 3 times longer after the failed step. */
+    @AfterStep("@ui and @m3")
+    public void pauseInSlowMode(Scenario scenario) throws InterruptedException {
+        int pause = Integer.getInteger("slow", 0);
+        if (pause > 0) {
+            Thread.sleep(scenario.isFailed() ? pause * 3L : pause);
         }
     }
 
@@ -216,7 +227,7 @@ public class M3PlantUiSteps {
             names = names.stream().sorted().toList();
         }
         assertEquals(String.valueOf(page), list().currentPage());
-        // Only the order is checked here. The plant missing from page 2 (BUG_M3_004) has its own API scenario.
+        // Only the order is checked here. TC_API_Plant_12 checks the plant missing from page 2 (BUG_M3_002).
         List<String> shown = list().names();
         List<String> expected = names.subList((page - 1) * 10, Math.min(page * 10, names.size()));
         assertFalse(shown.isEmpty(), "No plants on page " + page);
