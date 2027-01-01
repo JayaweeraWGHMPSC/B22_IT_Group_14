@@ -2,8 +2,10 @@ package pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chromium.HasCdp;
 
 import java.util.List;
 import java.util.Map;
@@ -48,6 +50,14 @@ public class RegisterPage extends BasePage {
         type(input(field), text);
     }
 
+    /** ChromeDriver's sendKeys rejects emoji, so Chrome inserts the text itself, like an emoji picker does. */
+    public void insertInto(String field, String text) {
+        WebElement element = waitVisible(input(field));
+        element.clear();
+        element.click();
+        ((HasCdp) driver).executeCdpCommand("Input.insertText", Map.of("text", text));
+    }
+
     public void clickRegister() {
         click(REGISTER_BUTTON);
     }
@@ -66,7 +76,15 @@ public class RegisterPage extends BasePage {
     /** Waits for the exact text, so a second message in the same place makes this fail. */
     public void waitForError(String field, String message) {
         wait.withMessage(() -> "Expected \"" + message + "\" below " + field + " but got \"" + errorText(field) + "\"")
+                .ignoring(StaleElementReferenceException.class)
                 .until(d -> errorText(field).equals(message));
+    }
+
+    /** On failure the message lists what the form showed instead. */
+    public void waitForLoginPage() {
+        wait.withMessage(() -> "Registration did not succeed. Messages shown: "
+                        + FIELDS.stream().map(this::errorText).filter(text -> !text.isEmpty()).toList())
+                .until(d -> d.getCurrentUrl().contains("/client/login"));
     }
 
     public String errorText(String field) {
