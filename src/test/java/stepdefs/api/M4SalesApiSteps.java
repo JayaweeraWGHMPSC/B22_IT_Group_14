@@ -74,6 +74,16 @@ public class M4SalesApiSteps {
         }
     }
 
+    // For sales made on the page, where the test does not see the sale ID.
+    public void rememberSalesForCleanup() {
+        String token = ApiClient.loginAdmin();
+        for (String name : plantNames.values()) {
+            List<Integer> ids = ApiClient.listSales(token, Map.of("search", name, "size", 100))
+                    .jsonPath().getList("data.content.id");
+            ids.stream().filter(id -> !context.getCreatedSaleIds().contains(id)).forEach(context::rememberSale);
+        }
+    }
+
     // ---------- setup ----------
 
     @Given("plant {string} exists with price {double} and stock {int}")

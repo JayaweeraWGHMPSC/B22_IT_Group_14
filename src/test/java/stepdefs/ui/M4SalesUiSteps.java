@@ -1,6 +1,7 @@
 package stepdefs.ui;
 
 import api.ApiClient;
+import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -40,6 +41,12 @@ public class M4SalesUiSteps {
 
     private WebDriverWait waitAWhile() {
         return new WebDriverWait(DriverFactory.getDriver(), Duration.ofSeconds(10));
+    }
+
+    // Runs before the shared cleanup in TestHooks (order 1), which deletes the remembered sales.
+    @After(value = "@ui and @m4", order = 100)
+    public void rememberSalesMadeOnThePage() {
+        data.rememberSalesForCleanup();
     }
 
     // ---------- Sell Plant page ----------
