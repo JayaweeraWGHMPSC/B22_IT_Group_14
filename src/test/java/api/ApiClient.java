@@ -148,6 +148,22 @@ public final class ApiClient {
         return total;
     }
 
+    public static Response sell(String token, Map<String, ?> body) {
+        return authSpec(token).body(body).when().post("/api/admin/sales");
+    }
+
+    public static Response listSales(String token, Map<String, ?> query) {
+        return authSpec(token).queryParams(query).when().get("/api/admin/sales");
+    }
+
+    public static Response plantsInStock(String token) {
+        return authSpec(token).when().get("/api/admin/plants/in-stock");
+    }
+
+    public static Response getPlant(String token, int id) {
+        return authSpec(token).when().get("/api/admin/plants/{id}", id);
+    }
+
     public static void tryDeleteQuietly(Runnable action) {
         try {
             action.run();
