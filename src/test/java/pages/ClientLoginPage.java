@@ -21,9 +21,19 @@ public class ClientLoginPage extends BasePage {
 
     public void loginAsDefaultClient() {
         open();
-        type(USERNAME_INPUT, ConfigReader.clientUsername());
-        type(PASSWORD_INPUT, ConfigReader.clientPassword());
-        click(LOGIN_BUTTON);
+        login(ConfigReader.clientUsername(), ConfigReader.clientPassword());
         waitForUrlContains("/client/plants");
+    }
+
+    /** Logs in on the page that is already open, so a redirect back to another page can be checked. */
+    public void login(String username, String password) {
+        type(USERNAME_INPUT, username);
+        type(PASSWORD_INPUT, password);
+        click(LOGIN_BUTTON);
+    }
+
+    public boolean isAlertAboveForm() {
+        int alertTop = waitVisible(By.cssSelector(".alert, [role='alert'], [role='status']")).getRect().getY();
+        return alertTop < waitVisible(USERNAME_INPUT).getRect().getY();
     }
 }
