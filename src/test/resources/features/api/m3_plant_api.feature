@@ -3,6 +3,11 @@ Feature: M3 Plant Management - API Automation
   The 15 API test cases from TestCaseDocument_M3_224094R (224094R, Group 14).
   Test data gets a random part in its name so it never clashes with data already in the app.
   Scenarios tagged @known-bug check the SRS expected result, so they fail until the app is fixed.
+  The bug IDs are those of the Group 14 final report:
+  - BUG_M3_001: price 0 is accepted (also tagged BUG_API_001 in M2)
+  - BUG_M3_002: paging skips a plant between two pages
+  - BUG_M3_003: each emoji in the plant name counts as 2 characters
+  TC_API_Plant_13 and TC_API_Plant_15 also fail, but their defects are not in the final report.
 
   Background:
     Given I am authenticated as an Admin via API
@@ -47,8 +52,7 @@ Feature: M3 Plant Management - API Automation
     Then the response status code should be 409
     And the response field error for "name" should be "Plant name already exists"
 
-  # Same defect that M2 reported as BUG_API_001.
-  @TC_API_Plant_05 @known-bug @BUG_API_001
+  @TC_API_Plant_05 @known-bug @BUG_M3_001
   Scenario: Price must be greater than 0
     When I create plant "Price" under "Cactus" with price 0 and quantity 10
     Then the response status code should be 400
@@ -113,7 +117,8 @@ Feature: M3 Plant Management - API Automation
     And the response should have success false and message "Plant cannot be deleted because it has sales records."
     And plant "Rose" should still exist via API
 
-  @TC_API_Plant_12
+  # The last step checks BUG_M3_002, so the other checks still run first.
+  @TC_API_Plant_12 @known-bug @BUG_M3_002
   Scenario: Plant list defaults, search, category filter and sorting
     Given a sub-category exists via API with key "Ferns" under "Indoor"
     And a main category exists via API with key "Outdoor"
@@ -138,14 +143,9 @@ Feature: M3 Plant Management - API Automation
     Then the plant list should contain only "Rose, Tulip"
     When I request the plant list for category "Indoor" sorted by price descending
     Then the plant list should be sorted by price descending
+    And every plant of "Shrubs" should be on exactly one page of the plant list
 
-  # Extra check for a defect found while automating TC_UI_Plant_10: page 2 skips the 11th plant.
-  @known-bug @BUG_M3_004
-  Scenario: Every plant appears on exactly one page of the list
-    Given 12 plants with different prices exist under "Cactus"
-    Then every plant of "Cactus" should be on exactly one page of the plant list
-
-  @TC_API_Plant_13 @known-bug @BUG_M3_001
+  @TC_API_Plant_13 @known-bug
   Scenario: Names that differ only by an accent are different names
     Given a plant "Rose" with price 12.5 and quantity 10 exists under "Cactus"
     And a plant "Cactus Mini" with price 12.5 and quantity 10 exists under "Cactus"
@@ -154,7 +154,7 @@ Feature: M3 Plant Management - API Automation
     When I create a plant under "Cactus" named like "Cactus Mini" but with "Cactus" written as "Cáctus"
     Then the response status code should be 201
 
-  @TC_API_Plant_14 @known-bug @BUG_M3_002
+  @TC_API_Plant_14 @known-bug @BUG_M3_003
   Scenario: Name length counts an emoji as one character
     When I create a plant under "Cactus" with a name of 13 emoji
     Then the response status code should be 201
@@ -162,7 +162,7 @@ Feature: M3 Plant Management - API Automation
     Then the response status code should be 400
     And the response field error for "name" should be "Plant name must be between 3 and 25 characters"
 
-  @TC_API_Plant_15 @known-bug @BUG_M3_003
+  @TC_API_Plant_15 @known-bug
   Scenario: Quantity above the whole-number range shows a field message
     When I create plant "Big Quantity" under "Cactus" with price 5 and quantity 99999999999
     Then the response status code should be 400
