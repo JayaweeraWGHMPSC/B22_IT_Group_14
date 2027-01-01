@@ -125,7 +125,7 @@ Feature: M6 Buy Plant and My Purchases - UI
     When I open My Purchases
     And I click the plant name "Rose" in My Purchases
     Then the Plant Details page of "Rose" should open
-    And My Purchases should not show "Orchid"
+    And the loaded purchases should not include "Orchid"
 
   # The Admin part runs first because john_01's check fails (BUG_M6_002).
   # "user" keeps the Fern purchase, so there is always a purchase that john_01 must not see.
@@ -144,7 +144,7 @@ Feature: M6 Buy Plant and My Purchases - UI
     And I click Delete on the sale of "Rose"
     And I confirm the dialog
     Then the alert message "Sale deleted successfully" should be displayed
-    And My Purchases should not show "Rose"
+    And the loaded purchases should not include "Rose"
     When I log out and log in to the Client App as Client "john_01"
     Then My Purchases should be empty with the message "You have not made any purchases yet."
     And the "Browse plants" button should open the Plant Catalog
