@@ -2,6 +2,9 @@
 Feature: M5 Registration - UI
   Automates the 15 UI test cases from the M5 test case document (224095V, Group 14), based on SRS v2.2.
   Clients cannot be deleted in the app, so john_01, ann_01 and the other accounts get a unique username and email.
+  Scenarios tagged @known-bug check the SRS expected result, so they fail until the app is fixed.
+  The bug ID is that of the Group 14 final report:
+  - BUG_M5_005: each emoji in Full Name counts as 2 characters
 
   @TC_UI_Registration_01
   Scenario: Registration page shows the header, title, mandatory fields, hints and login link
@@ -145,3 +148,16 @@ Feature: M5 Registration - UI
     When I am logged in to the Admin App
     And I search for the registered account on the Users page
     Then the registered account should be listed with its details, a "green" "Active" badge and today's date
+
+  # Extra checks for a reported bug. It has no test case of its own (related: TC_UI_Registration_04).
+  # There are two scenarios, so that one failure does not hide the other.
+  @known-bug @BUG_M5_005
+  Scenario: A Full Name of 30 emoji is accepted
+    When I submit the registration form with a Full Name of 30 emoji
+    Then the registration should succeed
+
+  @known-bug @BUG_M5_005
+  Scenario: A Full Name of 1 emoji is rejected
+    When I submit the registration form with a Full Name of 1 emoji
+    Then the message below "Full Name" should be "Full name must be between 2 and 50 characters"
+    And no account should exist for the submitted data
