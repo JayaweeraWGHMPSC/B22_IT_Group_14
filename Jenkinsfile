@@ -6,11 +6,18 @@ pipeline {
         timeout(time: 30, unit: 'MINUTES')
     }
 
+    // Checks GitHub every 5 minutes and runs when the job's branch (main) has new commits.
+    // Jenkins reads this on the first build, so start that one by hand.
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
+
     parameters {
         string(name: 'BASE_URL', defaultValue: 'http://localhost:8080', description: 'QA Training App base URL')
         string(name: 'TAGS', defaultValue: 'not @known-bug', description: 'Cucumber tag expression for the regression gate')
         booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Run Chrome in headless mode')
         booleanParam(name: 'RUN_KNOWN_BUGS', defaultValue: true, description: 'Run @known-bug scenarios as a non-blocking stage')
+        choice(name: 'MODULE', choices: ['all', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6'], description: 'Run every module, or only one (m5 = Registration, Health and Request Errors)')
     }
 
     // Optional: uncomment if JDK/Maven are configured under Manage Jenkins -> Tools
@@ -25,6 +32,7 @@ pipeline {
                 script {
                     runCmd('java -version')
                     runCmd('mvn -version')
+                    runCmd('mvn -B -q clean') // so reports of an earlier build are never archived again
                 }
             }
         }
@@ -44,11 +52,14 @@ pipeline {
 
         stage('Regression Tests (API + UI)') {
             steps {
-                script {
-                    try {
-                        runCmd("mvn -B test \"-Dcucumber.filter.tags=${params.TAGS}\" \"-Dheadless=${params.HEADLESS}\" \"-Dbase.url=${params.BASE_URL}\"")
-                    } finally {
-                        copyReports('regression', true)
+                // A failed test fails the build, but the known-bug stage still runs and saves its report.
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                    script {
+                        try {
+                            runTests(params.TAGS)
+                        } finally {
+                            copyReports('regression', true)
+                        }
                     }
                 }
             }
@@ -62,7 +73,7 @@ pipeline {
                 catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
                     script {
                         try {
-                            runCmd("mvn -B test \"-Dcucumber.filter.tags=@known-bug\" \"-Dheadless=${params.HEADLESS}\" \"-Dbase.url=${params.BASE_URL}\"")
+                            runTests('@known-bug')
                         } finally {
                             copyReports('known-bugs', false)
                         }
@@ -78,6 +89,16 @@ pipeline {
             junit allowEmptyResults: true, testResults: 'target/surefire-regression/*.xml'
         }
     }
+}
+
+def runTests(String tags) {
+    // MODULE limits the run to one module, for example "@m5 and (not @known-bug)". "all" changes nothing.
+    if (params.MODULE && params.MODULE != 'all') {
+        tags = "@${params.MODULE} and (${tags})"
+    }
+    // Set QA_DB_URL in Jenkins (Manage Jenkins -> System) if the app does not use the database in config.properties.
+    def dbUrl = env.QA_DB_URL ? " \"-Ddb.url=${env.QA_DB_URL}\"" : ''
+    runCmd("mvn -B test \"-Dcucumber.filter.tags=${tags}\" \"-Dheadless=${params.HEADLESS}\" \"-Dbase.url=${params.BASE_URL}\"${dbUrl}")
 }
 
 def runCmd(String command) {

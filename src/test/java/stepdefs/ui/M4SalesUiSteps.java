@@ -150,6 +150,19 @@ public class M4SalesUiSteps {
                 && r.date().matches("\\d{2} \\w{3} \\d{4}, \\d{2}:\\d{2}"));
     }
 
+    @Then("the newest row should have customer {string} and the others {string}")
+    public void newestRowCustomer(String newest, String others) {
+        List<SalesListPage.Row> rows = sales().rows();
+        assertEquals(newest, rows.get(0).customer());
+        assertTrue(rows.stream().skip(1).allMatch(r -> r.customer().equals(others)), "Rows: " + rows);
+    }
+
+    @Then("the last row should be dated {string}")
+    public void lastRowDate(String date) {
+        List<SalesListPage.Row> rows = sales().rows();
+        assertEquals(date, rows.get(rows.size() - 1).date());
+    }
+
     @When("I go to page {int}")
     public void goToPage(int page) {
         sales().goToPage(page);
