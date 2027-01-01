@@ -201,6 +201,13 @@ public final class ApiClient {
                 .when().post("/api/admin/auth/login");
     }
 
+    // ---------- M6: Plant Catalog ----------
+
+    /** The catalog is public, so no token is sent. */
+    public static Response listPublicPlants(Map<String, ?> query) {
+        return baseSpec().queryParams(query).when().get("/api/client/public/plants");
+    }
+
     public static void tryDeleteQuietly(Runnable action) {
         try {
             action.run();
