@@ -184,7 +184,7 @@ Feature: M4 Sales Management and Sell Plant - UI
     When I open the Sell Plant page
     Then the dropdown should list "Rose" with stock 10
 
-  @TC_UI_Sales_15
+  @TC_UI_Sales_15 @known-bug @BUG_M4_003
   Scenario: Deleting a Client purchase removes it from My Purchases
     Given plant "Rose" exists with price 12.50 and stock 10
     And the Client has bought 2 of "Rose"
