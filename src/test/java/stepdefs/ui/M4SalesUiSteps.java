@@ -118,6 +118,11 @@ public class M4SalesUiSteps {
         sales().open("?search=" + data.plantName(key));
     }
 
+    @When("I open the Sales page for plant {string} with dates {string} to {string} in the address")
+    public void openSalesWithDates(String key, String from, String to) {
+        sales().open("?search=" + data.plantName(key) + "&soldFrom=" + from + "&soldTo=" + to);
+    }
+
     @Then("the newest sale should be {string}, quantity {int}, total {string}, customer {string}")
     public void newestSale(String key, int quantity, String total, String customer) {
         sales().open("?search=" + data.plantName(key));

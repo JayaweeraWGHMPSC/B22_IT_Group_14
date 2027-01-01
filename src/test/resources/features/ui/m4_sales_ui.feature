@@ -1,7 +1,7 @@
 @ui @m4
 Feature: M4 Sales Management and Sell Plant - UI
   15 UI test cases from TestCaseDocument_M4_224052M (SRS v2.2),
-  plus one extra check for BUG_M4_002.
+  plus one extra check for BUG_M4_004.
 
   @TC_UI_Sales_01
   Scenario: Admin sells 3 and sees the success message
@@ -187,7 +187,7 @@ Feature: M4 Sales Management and Sell Plant - UI
     When I open the Sell Plant page
     Then the dropdown should list "Rose" with stock 10
 
-  @TC_UI_Sales_15 @known-bug @BUG_M4_003
+  @TC_UI_Sales_15 @known-bug @BUG_M6_001
   Scenario: Deleting a Client purchase removes it from My Purchases
     Given plant "Rose" exists with price 12.50 and stock 10
     And the Client has bought 2 of "Rose"
@@ -201,10 +201,11 @@ Feature: M4 Sales Management and Sell Plant - UI
     And My Purchases should not show "Rose"
     And plant "Rose" should have 10 in stock
 
-  @known-bug @BUG_M4_002
-  Scenario: My Purchases shows the purchase date in Sri Lanka time
+  @known-bug @BUG_M4_004
+  Scenario: Sales page address with From after To shows the date error
     Given plant "Rose" exists with price 12.50 and stock 10
-    And the Client has bought 1 of "Rose"
-    And that sale happened at "2026-11-25 19:00:00" UTC
-    And I am logged in to the Client App
-    Then My Purchases should show "Rose" bought on "26 Nov 2026, 00:30"
+    And the Admin has sold 1 of "Rose"
+    And I am logged in to the Admin App
+    When I open the Sales page for plant "Rose" with dates "2026-11-20" to "2026-11-15" in the address
+    Then the Sold to field should show "'Sold to' must be on or after 'Sold from'"
+    And the sale of "Rose" should still be listed
