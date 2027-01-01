@@ -61,6 +61,11 @@ public class M6PurchaseApiSteps {
         return response.jsonPath().getList("data.content");
     }
 
+    /** For purchases made on the page, where the test does not see the sale ID. */
+    public void rememberSalesForCleanup(String key) {
+        salesOf(key).forEach(sale -> context.rememberSale((Integer) sale.get("id")));
+    }
+
     private static void assertMoney(String expected, Object actual) {
         assertEquals(0, new BigDecimal(expected).compareTo(new BigDecimal(actual.toString())),
                 "Expected " + expected + " but got " + actual);
