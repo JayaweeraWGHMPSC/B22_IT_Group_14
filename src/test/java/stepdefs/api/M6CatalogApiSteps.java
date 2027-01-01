@@ -62,6 +62,14 @@ public class M6CatalogApiSteps {
         return ApiClient.getCategory(ApiClient.loginAdmin(), id).jsonPath().getString("data.name");
     }
 
+    public List<String> subCategoryNames() {
+        return context.getCreatedSubCategoryIds().stream().map(this::categoryName).sorted().toList();
+    }
+
+    public List<String> createdNamesInOrder() {
+        return createdNames.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
+    }
+
     private int subCategoryId(String key) {
         return ApiClient.getPlant(ApiClient.loginAdmin(), plantId(key)).jsonPath().getInt("data.categoryId");
     }
@@ -160,7 +168,7 @@ public class M6CatalogApiSteps {
     @Then("both pages together should list all {int} plants sorted by name")
     public void bothPagesListAllPlants(int total) {
         assertEquals(total, context.getLastResponse().jsonPath().getInt("data.totalElements"));
-        assertEquals(createdNames.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList(), listedNames);
+        assertEquals(createdNamesInOrder(), listedNames);
     }
 
     @Then("the catalog price of {string} should be written as {string}")
