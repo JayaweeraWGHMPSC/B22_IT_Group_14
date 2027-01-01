@@ -14,6 +14,7 @@ import stepdefs.api.M4SalesApiSteps;
 import support.DriverFactory;
 
 import java.time.Duration;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -100,7 +101,9 @@ public class M4SalesUiSteps {
     public void dropdownSorted() {
         List<String> names = sell().plantOptions().stream().skip(1)
                 .map(o -> o.substring(0, o.lastIndexOf(" (Stock"))).toList();
-        assertEquals(names.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList(), names);
+        // symbols and emoji come before letters, like in the app
+        Comparator<String> byName = Comparator.comparing(n -> n.replaceAll("\\p{So}", " "), String.CASE_INSENSITIVE_ORDER);
+        assertEquals(names.stream().sorted(byName).toList(), names);
     }
 
     // ---------- Sales list ----------
