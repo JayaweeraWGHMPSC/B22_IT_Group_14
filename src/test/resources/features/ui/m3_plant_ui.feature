@@ -2,6 +2,10 @@
 Feature: M3 Plant Management - UI Automation
   The 15 UI test cases from TestCaseDocument_M3_224094R (224094R, Group 14).
   Scenarios tagged @known-bug check the SRS expected result, so they fail until the app is fixed.
+  The bug IDs are those of the Group 14 final report:
+  - BUG_M3_001: price 0 is accepted (also tagged BUG_API_001 in M2)
+  - BUG_M3_004: the Low badge is shown for quantity 5 (also tagged BUG_M1_003 in M1)
+  - BUG_M3_005: page=2abc in the address opens page 2 instead of page 1
   Every scenario makes its own categories and plants and filters the list by them,
   so data already in the app does not change the result.
 
@@ -25,8 +29,7 @@ Feature: M3 Plant Management - UI Automation
     And "Rose" should have no Low badge
     And the Add Plant button and the Edit and Delete actions should be displayed
 
-  # Same defect that M1 reported as BUG_M1_003.
-  @TC_UI_Plant_02 @known-bug @BUG_M1_003
+  @TC_UI_Plant_02 @known-bug @BUG_M3_004
   Scenario: Low badge is shown for quantity 0 and 4 but not for 5
     Given a plant "Zero" with price 5 and quantity 0 exists under "Cactus"
     And a plant "Four" with price 5 and quantity 4 exists under "Cactus"
@@ -126,8 +129,7 @@ Feature: M3 Plant Management - UI Automation
     And I save the plant form
     Then I should be back on the plant list with the message "Plant created successfully"
 
-  # Same defect that M2 reported as BUG_API_001: price 0 is accepted.
-  @TC_UI_Plant_09 @known-bug @BUG_API_001
+  @TC_UI_Plant_09 @known-bug @BUG_M3_001
   Scenario: Price messages and the highest allowed price
     When I open the Add Plant page
     And I fill the plant form with name "Price", category "Cactus", price "0" and quantity "10"
@@ -147,7 +149,8 @@ Feature: M3 Plant Management - UI Automation
     Then I should be back on the plant list with the message "Plant created successfully"
     And the saved plant should be listed with price "10,000.00" and quantity "10"
 
-  @TC_UI_Plant_10
+  # The last steps check BUG_M3_005, so the other checks still run first.
+  @TC_UI_Plant_10 @known-bug @BUG_M3_005
   Scenario: Search, filter, sort and page are kept after a refresh and Back
     Given 12 plants with different prices exist under "Cactus"
     When I open the Plant List page
@@ -166,6 +169,8 @@ Feature: M3 Plant Management - UI Automation
     Then page 2 of the plants of "Cactus" sorted by price should be shown
     When I change sortBy to "abc" in the address
     Then page 2 of the plants of "Cactus" sorted by name should be shown
+    When I change page to "2abc" in the address
+    Then page 1 of the plants of "Cactus" sorted by name should be shown
 
   @TC_UI_Plant_11
   Scenario: Quantity messages and quantity 0
