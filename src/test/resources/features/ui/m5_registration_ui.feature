@@ -35,7 +35,8 @@ Feature: M5 Registration - UI
       | Password         | Password is required         |
       | Confirm Password | Please confirm your password |
 
-  @TC_UI_Registration_04
+  # The last steps check BUG_M5_005: 30 emoji are inside the 2 to 50 limit and 1 emoji is below it.
+  @TC_UI_Registration_04 @known-bug @BUG_M5_005
   Scenario: Full Name needs 2 to 50 characters
     When I submit the registration form with "Full Name" set to "A"
     Then the message below "Full Name" should be "Full name must be between 2 and 50 characters"
@@ -43,6 +44,11 @@ Feature: M5 Registration - UI
     Then the message below "Full Name" should be "Full name must be between 2 and 50 characters"
     When I submit the registration form with "Full Name" set to "Al"
     Then the registration should succeed
+    When I submit the registration form with a Full Name of 30 emoji
+    Then the registration should succeed
+    When I submit the registration form with a Full Name of 1 emoji
+    Then the message below "Full Name" should be "Full name must be between 2 and 50 characters"
+    And no account should exist for the submitted data
 
   @TC_UI_Registration_05
   Scenario: Email with a wrong format, 101 characters or an existing address is rejected
@@ -148,16 +154,3 @@ Feature: M5 Registration - UI
     When I am logged in to the Admin App
     And I search for the registered account on the Users page
     Then the registered account should be listed with its details, a "green" "Active" badge and today's date
-
-  # Extra checks for a reported bug. It has no test case of its own (related: TC_UI_Registration_04).
-  # There are two scenarios, so that one failure does not hide the other.
-  @known-bug @BUG_M5_005
-  Scenario: A Full Name of 30 emoji is accepted
-    When I submit the registration form with a Full Name of 30 emoji
-    Then the registration should succeed
-
-  @known-bug @BUG_M5_005
-  Scenario: A Full Name of 1 emoji is rejected
-    When I submit the registration form with a Full Name of 1 emoji
-    Then the message below "Full Name" should be "Full name must be between 2 and 50 characters"
-    And no account should exist for the submitted data
