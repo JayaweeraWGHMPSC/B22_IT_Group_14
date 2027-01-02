@@ -67,6 +67,16 @@ mvn test "-Dcucumber.filter.tags=@BUG_<BUG_ID>"
 
 HTML and JSON reports are generated under `target/cucumber-reports/`. Failed UI scenarios automatically embed screenshots in `target/cucumber-reports/report.html`.
 
+### Allure report
+```powershell
+# "clean" removes the results of earlier runs
+mvn clean test "-Dcucumber.filter.tags=@api or @ui" "-Dheadless=true"
+
+# Run this also when tests failed. The first time, it downloads Allure.
+mvn allure:report
+```
+Open `target/allure-report/index.html` in a browser. Tests tagged `@known-bug` are shown as failed.
+
 ## Tagging & Known-Bug Convention
 Tag every scenario with:
 - Layer: `@api` or `@ui`
