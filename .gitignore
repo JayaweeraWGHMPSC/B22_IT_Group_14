@@ -24,6 +24,7 @@ Thumbs.db
 
 # Test outputs / local overrides
 test-output/
+.allure/
 reports/
 screenshots/
 *.log
